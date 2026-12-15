@@ -799,7 +799,7 @@ function openHash() {
 }
 openHash();
 // lazy-load the inflected-forms index (for searching "ging", "Häuser" …)
-const s = document.createElement('script'); s.src = 'data/forms.js'; s.async = true;
+const s = document.createElement('script'); s.src = 'data/forms.js?v=3'; s.async = true;
 s.onload = () => { if ($('#q').value.trim()) runSearch(); };
 document.body.appendChild(s);
 })();
