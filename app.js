@@ -209,7 +209,7 @@ const EX_T = [
 ];
 
 /* ---------- detail view ---------- */
-const state = { art: store.get('dw-art', 'der'), adj: store.get('dw-adj', ''), gi: 0, current: null, adjArt: 'der' };
+const state = { tverb: store.get('dw-tverb', 'sehen'), tnum: 's', art: store.get('dw-art', 'der'), adj: store.get('dw-adj', ''), gi: 0, current: null, adjArt: 'der' };
 
 function nounSection(e, title) {
   const blocks = e.n.filter(b => b.f || b.adj || b.g);
@@ -253,6 +253,7 @@ function nounSection(e, title) {
     h += '</li>';
   });
   h += '</ul><p class="alt">Two-way prepositions (in, an, auf …): Akkusativ for “wohin?”, Dativ for “wo?” – see Grammar help.</p>';
+  h += nounTenseSection(e, b);
   return h;
 }
 function adjOptions() {
@@ -263,6 +264,81 @@ function adjOptions() {
   extra.forEach(([a, s]) => { if (!map.has(a)) map.set(a, s); });
   const ordered = [...new Set([...fav, ...map.keys()])].filter(a => map.has(a));
   return ordered.map(a => `<option value="${esc(map.get(a))}" ${state.adj === map.get(a) ? 'selected' : ''}>${esc(a)}</option>`).join('');
+}
+
+
+/* ---------- every tense, every person ---------- */
+const HATTE = ['hatte', 'hattest', 'hatte', 'hatten', 'hattet', 'hatten'];
+const WAR = ['war', 'warst', 'war', 'waren', 'wart', 'waren'];
+const WERDE = ['werde', 'wirst', 'wird', 'werden', 'werdet', 'werden'];
+const WUERDE = ['würde', 'würdest', 'würde', 'würden', 'würdet', 'würden'];
+const SUBJ = ['ich', 'du', 'er', 'wir', 'ihr', 'sie'];
+const SUBJ_LABEL = ['ich', 'du', 'er/sie/es', 'wir', 'ihr', 'sie/Sie'];
+const K2_OWN = new Set(['sein', 'haben', 'werden', 'können', 'müssen', 'dürfen', 'sollen', 'wollen', 'mögen', 'wissen']);
+const TENSES = [
+  { k: 'Präsens', en: 'present', time: 'Heute' },
+  { k: 'Präteritum', en: 'simple past (written)', time: 'Gestern' },
+  { k: 'Perfekt', en: 'past (spoken)', time: 'Gestern' },
+  { k: 'Plusquamperfekt', en: 'past perfect – had done', time: 'Vorher' },
+  { k: 'Futur I', en: 'future', time: 'Morgen' },
+  { k: 'Konjunktiv II', en: 'would …', time: 'Dann' }
+];
+/* parts of a verb form for person i in tense t: {fin, sep, nonfin} */
+function vParts(v, inf, t, i) {
+  const split = f => { const x = f.split(' '); return v.sep && x.length > 1 ? [x.slice(0, -1).join(' '), x[x.length - 1]] : [f, '']; };
+  switch (t) {
+    case 0: { const [a, s] = split(v.pr[i]); return { fin: a, sep: s, non: '' }; }
+    case 1: { const [a, s] = split(v.pt[i]); return { fin: a, sep: s, non: '' }; }
+    case 2: return { fin: AUX[v.aux][i], sep: '', non: v.p2 };
+    case 3: return { fin: (v.aux === 'sein' ? WAR : HATTE)[i], sep: '', non: v.p2 };
+    case 4: return { fin: WERDE[i], sep: '', non: inf };
+    case 5: if (v.k2 && K2_OWN.has(inf)) { const [a, s] = split(v.k2[i]); return { fin: a, sep: s, non: '' }; }
+      return { fin: WUERDE[i], sep: '', non: inf };
+  }
+}
+/* one line: plain form ("ich bin gegangen") or sentence ("Gestern bin ich gegangen.") */
+function tenseLine(v, inf, t, i, o = {}) {
+  const P = vParts(v, inf, t, i);
+  const refl = o.refl ? ` <span class="reflx">${REFL[i]}</span>` : '';
+  const obj = o.obj ? ' ' + o.obj : '';
+  const tail = (P.sep ? ` <span class="sepx">${esc(P.sep)}</span>` : '') + (P.non ? ` <b>${esc(P.non)}</b>` : '');
+  const fin = `<b class="${t >= 2 && P.non ? 'auxx' : ''}">${esc(P.fin)}</b>`;
+  if (!o.sentence) return `${SUBJ[i]} ${fin}${refl}${obj}${tail}`;
+  const subj = i === 5 && o.formal ? 'Sie' : SUBJ[i];
+  return `${TENSES[t].time} ${fin} ${subj}${refl}${obj}${tail}.`;
+}
+function tenseCards(v, inf, o = {}) {
+  return `<div class="tenses${o.sentence ? ' wide' : ''}">` + TENSES.map((T, t) => `<div class="tcard"><h6>${T.k} <span>${T.en}</span></h6><ol>` +
+    [0, 1, 2, 3, 4, 5].map(i => `<li>${o.sentence ? `<span class="who">${SUBJ_LABEL[i]}</span>` : ''}<span>${tenseLine(v, inf, t, i, o)}</span></li>`).join('') + '</ol></div>').join('') + '</div>';
+}
+/* verbs a noun can be used with as Akkusativ object */
+const OBJ_VERBS = ['sehen', 'brauchen', 'suchen', 'finden', 'kaufen', 'nehmen', 'vergessen', 'mögen', 'haben', 'bekommen', 'verlieren', 'lieben'];
+const OBJ_EN = { sehen: 'to see', brauchen: 'to need', suchen: 'to look for', finden: 'to find', kaufen: 'to buy', nehmen: 'to take', vergessen: 'to forget', 'mögen': 'to like', haben: 'to have', bekommen: 'to get', verlieren: 'to lose', lieben: 'to love' };
+function relatedVerb(e) {
+  const w = e.w, c = [w + 'en', w + 'n', w.replace(/ung$/, 'en'), w.replace(/ung$/, 'n'), w.replace(/e$/, 'en'), w.replace(/(e|er)$/, 'ern')];
+  for (const x of c) { if (x === w) continue; const r = BYW.get(x); if (r && r.v && r.p0 === 'verb') return r; }
+  return null;
+}
+function nounTenseSection(e, b) {
+  const vw = OBJ_VERBS.includes(state.tverb) && BYW.get(state.tverb) && BYW.get(state.tverb).v ? state.tverb : 'sehen';
+  const ve = BYW.get(vw); if (!ve || !ve.v) return '';
+  const hasS = !!np(b, e, state.art, state.adj, 1, 's'), hasP = !!np(b, e, state.art, state.adj, 1, 'p');
+  let num = state.tnum === 'p' && hasP ? 'p' : 's';
+  if (!hasS) num = 'p';
+  const x = np(b, e, state.art, state.adj, 1, num, { short: true });
+  if (!x) return '';
+  let h = `<h3>Examples in every tense – for every person</h3>`;
+  h += '<div class="ctrl"><select id="tverb">' + OBJ_VERBS.filter(w => BYW.get(w) && BYW.get(w).v).map(w =>
+    `<option value="${w}" ${w === vw ? 'selected' : ''}>${w} – ${OBJ_EN[w]}</option>`).join('') + '</select>';
+  if (hasS && hasP) h += '<div class="seg" id="tnumseg">' + [['s', 'singular'], ['p', 'plural']].map(([k, l]) => `<button data-tnum="${k}" class="${num === k ? 'active' : ''}">${l}</button>`).join('') + '</div>';
+  h += `<span class="alt">uses the article/adjective chosen above · ${esc(vw)} + <span class="c-a">Akkusativ</span></span></div>`;
+  h += tenseCards(ve.v, vw, { sentence: true, obj: x.html });
+  const rv = relatedVerb(e);
+  if (rv) {
+    h += `<h3>Related verb: <a class="vlink" data-w="${esc(rv.w)}">${esc(rv.w)}</a> <span class="alt" style="text-transform:none;letter-spacing:0">– ${esc(firstGloss(rv))}</span></h3>`;
+    h += tenseCards(rv.v, rv.w, { refl: rv.v.refl === 1 });
+  }
+  return h;
 }
 
 function verbSection(e) {
@@ -282,18 +358,16 @@ function verbSection(e) {
   if (DAT_AKK[e.w]) notes.push(`<b>+ Dativ (person) + Akkusativ (thing):</b> ${esc(DAT_AKK[e.w])}`);
   notes.push(`<b>Perfekt with <span class="auxx">${v.aux}</span>:</b> ich ${AUX[v.aux][0]}${refl ? ' mich' : ''} ${esc(v.p2)}` + (v.note ? ` <span class="alt">(${esc(v.note)})</span>` : ''));
   h += notes.map(n => `<div class="note">${n}</div>`).join('');
-  h += '<table class="cases verbtab"><thead><tr><th></th><th>Präsens (now)</th><th>Präteritum (past)</th><th>Perfekt (past, spoken)</th></tr></thead><tbody>';
-  for (let i = 0; i < 6; i++) {
-    h += `<tr><td>${PRON[i]}</td><td>${row(i, v.pr[i])}</td><td>${row(i, v.pt[i])}</td><td><span class="auxx">${AUX[v.aux][i]}</span>${refl ? ` <span class="reflx">${REFL[i]}</span>` : ''} ${esc(v.p2)}</td></tr>`;
-  }
-  if (v.k2) h += `<tr><td>Konjunktiv II</td><td colspan="3">ich ${esc(v.k2[0])}, du ${esc(v.k2[1])}, er ${esc(v.k2[2])}, wir ${esc(v.k2[3])} <span class="alt">(would / could …)</span></td></tr>`;
+  h += '<h3>Every tense – every person</h3>' + tenseCards(v, e.w, { refl });
+  h += '<table class="cases verbtab"><tbody>';
   const sie = split(v.pr[5]);
   const imp = [];
   if (v.imp && v.imp[0]) imp.push(`(du) <b>${esc(v.imp[0].split(' ')[0])}${refl ? ' dich' : ''}${v.sep ? ' ' + esc(v.sep) : ''}!</b>`);
   if (v.imp && v.imp[1]) imp.push(`(ihr) <b>${esc(v.imp[1].split(' ')[0])}${refl ? ' euch' : ''}${v.sep ? ' ' + esc(v.sep) : ''}!</b>`);
   if (e.w !== 'sein') imp.push(`(Sie) <b>${esc(sie[0].charAt(0).toUpperCase() + sie[0].slice(1))} Sie${refl ? ' sich' : ''}${sie[1] ? ' ' + esc(sie[1]) : ''}!</b>`);
   else imp.push('(Sie) <b>Seien Sie!</b>');
-  if (imp.length) h += `<tr><td>Imperativ</td><td colspan="3">${imp.join(' · ')}</td></tr>`;
+  if (imp.length) h += `<tr><td>Imperativ</td><td>${imp.join(' · ')}</td></tr>`;
+  h += `<tr><td>Partizip II</td><td>${esc(v.p2)} <span class="alt">(Perfekt with <span class="auxx">${v.aux}</span>)</span></td></tr>`;
   h += '</tbody></table>';
   return h;
 }
@@ -374,7 +448,9 @@ function showDetail(e, push = true) {
 function rerender() { if (state.current) { const st = $('#detail').scrollTop; showDetail(state.current, false); $('#detail').scrollTop = st; } }
 
 $('#detail').addEventListener('click', ev => {
+  const vl = ev.target.closest('a.vlink'); if (vl && BYW.has(vl.dataset.w)) { state.gi = 0; showDetail(BYW.get(vl.dataset.w)); return; }
   const t = ev.target.closest('button'); if (!t) return;
+  if (t.dataset.tnum) { state.tnum = t.dataset.tnum; rerender(); return; }
   if (t.id === 'favbtn') { const w = state.current.w; FAV.has(w) ? FAV.delete(w) : FAV.add(w); saveFav(); rerender(); if ($('#f-fav').checked) runSearch(); return; }
   if (t.id === 'closebtn') { $('#detail').classList.remove('open'); return; }
   if (t.dataset.art) { state.art = t.dataset.art; store.set('dw-art', state.art); rerender(); return; }
@@ -383,6 +459,7 @@ $('#detail').addEventListener('click', ev => {
 });
 $('#detail').addEventListener('change', ev => {
   if (ev.target.id === 'adjsel') { state.adj = ev.target.value; store.set('dw-adj', state.adj); rerender(); }
+  if (ev.target.id === 'tverb') { state.tverb = ev.target.value; store.set('dw-tverb', state.tverb); rerender(); }
 });
 
 /* ---------- search & list ---------- */
