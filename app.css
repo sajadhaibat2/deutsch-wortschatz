@@ -103,6 +103,51 @@ th.c small{display:block;font-weight:400;color:var(--mute);font-size:11.5px}
 .fb{min-height:70px;margin-top:20px;font-size:16px}
 .next{margin-top:12px;padding:10px 22px;border-radius:10px;border:0;background:var(--accent);color:var(--bg);font-weight:700;cursor:pointer}
 .kbd{font-size:12px;color:var(--mute);margin-top:14px}
+/* lessons */
+.les-layout{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start;margin-top:10px}
+.les-nav{position:sticky;top:10px;max-height:calc(100vh - 30px);overflow:auto;padding:14px}
+.les-nav h5{margin:14px 0 4px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+.les-nav h5:first-child{margin-top:0}
+.lvl{display:inline-block;font-weight:800;font-size:12px;padding:2px 8px;border-radius:6px;color:#fff;margin-right:6px}
+.lvl-A1{background:#2e9d5b}.lvl-A2{background:#1f8a8a}.lvl-B1{background:#1f5fd1}.lvl-B2{background:#7a3fb0}.lvl-C1{background:#c4372f}
+.les-nav .prog{font-weight:400;color:var(--mute);font-size:12px}
+.les-nav a{display:flex;gap:8px;padding:6px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.3;cursor:pointer}
+.les-nav a:hover{background:var(--soft)}
+.les-nav a.cur{background:var(--soft);font-weight:650}
+.les-nav a .ck{width:16px;flex:none;color:var(--n);font-weight:800}
+.les-nav a .num{color:var(--mute);font-size:12px;width:20px;flex:none;padding-top:1px}
+.les-main{padding:26px 30px;min-height:60vh}
+.les-main h2{font-size:28px;margin:6px 0 2px}
+.les-main .en{color:var(--mute);margin:0 0 14px;font-size:16px}
+.les-main .goal{background:var(--soft);border-radius:10px;padding:10px 14px;margin-bottom:16px}
+.les-main h4{font-size:16px;margin:22px 0 8px}
+.les-main p{margin:8px 0}
+table.lt{border-collapse:collapse;width:100%;margin:10px 0 14px;font-size:14.5px}
+table.lt th{font-size:12px;color:var(--mute);text-align:left;padding:6px 8px;border-bottom:2px solid var(--line);font-weight:650}
+table.lt td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.lt td:first-child{font-weight:600}
+ul.exs{list-style:none;padding:0;margin:10px 0 14px;border-left:3px solid var(--line)}
+ul.exs li{padding:5px 0 5px 12px}
+ul.exs .de{display:block;font-size:15.5px}
+ul.exs .tr{display:block;color:var(--mute);font-size:13.5px}
+.tip,.warn{border-radius:10px;padding:10px 14px;margin:12px 0;font-size:14.5px}
+.tip{background:#e9f6ee;border-left:4px solid #2e9d5b}
+.warn{background:#fff3e3;border-left:4px solid #c46a00}
+@media (prefers-color-scheme: dark){.tip{background:#183324}.warn{background:#3a2a14}}
+.quiz{margin-top:28px;border-top:2px solid var(--line);padding-top:10px}
+.qq{padding:12px 0;border-bottom:1px dashed var(--line)}
+.qq .qt{font-weight:600;margin-bottom:8px}
+.qq .qo{display:flex;gap:8px;flex-wrap:wrap}
+.qq .qo button{padding:8px 14px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:15px}
+.qq .qo button:hover{border-color:var(--accent)}
+.qq .qo button.ok{background:#d9f7e5;border-color:#14894a;color:#0b5a30}
+.qq .qo button.bad{background:#ffe0e0;border-color:#d12f2f;color:#8a1515}
+.qq .why{margin-top:6px;font-size:14px;color:var(--mute)}
+.les-foot{display:flex;justify-content:space-between;gap:10px;margin-top:24px;flex-wrap:wrap;align-items:center}
+.les-foot button{padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.les-foot button.primary{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.qscore{font-weight:700}
+.lvl-intro{color:var(--mute);font-size:13px;margin:0 0 4px}
 /* grammar */
 .grammar{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px;margin-top:10px}
 .grammar .card h2{margin:0 0 10px;font-size:17px}
@@ -120,5 +165,8 @@ th.c small{display:block;font-weight:400;color:var(--mute);font-size:11.5px}
   .detail.open{display:block}
   .close{display:inline-block}
   .grammar{grid-template-columns:1fr}
+  .les-layout{grid-template-columns:1fr}
+  .les-nav{position:static;max-height:260px}
+  .les-main{padding:18px}
   .top{padding:14px 14px 6px} main{padding:0 12px 20px}
 }

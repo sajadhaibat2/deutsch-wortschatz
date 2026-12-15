@@ -480,6 +480,8 @@ $('#tabs').addEventListener('click', ev => {
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + b.dataset.view));
   if (b.dataset.view === 'trainer' && !tr.cur) trNext();
   if (b.dataset.view === 'grammar') renderGrammar();
+  if (b.dataset.view === 'lessons') renderLessons();
+  if (b.dataset.view !== 'lessons' && location.hash.startsWith('#L:')) history.replaceState(null, '', location.pathname);
 });
 
 /* ---------- trainer ---------- */
@@ -654,9 +656,67 @@ function renderGrammar() {
   $('#grammar').innerHTML = h;
 }
 
+
+/* ---------- lessons ---------- */
+const LES = window.LESSONS || [];
+const LV_INFO = { A1: 'Beginner – the basics', A2: 'Elementary – everyday situations', B1: 'Intermediate – independent use', B2: 'Upper intermediate – fluent and detailed', C1: 'Advanced – formal and precise' };
+let lesDone = new Set(store.get('dw-les-done', []));
+let lesCur = store.get('dw-les-cur', LES[0] && LES[0].id);
+function lesNav() {
+  let h = '', lv = '';
+  LES.forEach((l, i) => {
+    if (l.lv !== lv) {
+      lv = l.lv;
+      const all = LES.filter(x => x.lv === lv), d = all.filter(x => lesDone.has(x.id)).length;
+      h += `<h5><span><span class="lvl lvl-${lv}">${lv}</span></span><span class="prog">${d}/${all.length} done</span></h5><p class="lvl-intro">${LV_INFO[lv] || ''}</p>`;
+    }
+    h += `<a data-les="${l.id}" class="${l.id === lesCur ? 'cur' : ''}"><span class="ck">${lesDone.has(l.id) ? '✓' : ''}</span><span class="num">${i + 1}</span><span>${l.t}</span></a>`;
+  });
+  $('#les-nav').innerHTML = h;
+}
+function lesShow(id, scroll = true) {
+  const i = Math.max(0, LES.findIndex(l => l.id === id));
+  const l = LES[i]; if (!l) return;
+  lesCur = l.id; store.set('dw-les-cur', lesCur);
+  let h = `<div><span class="lvl lvl-${l.lv}">${l.lv}</span> <span class="alt">Lesson ${i + 1} of ${LES.length}</span></div>`;
+  h += `<h2>${l.t}</h2><p class="en">${l.en}</p><div class="goal"><b>Goal:</b> ${l.goal}</div>${l.body}`;
+  h += `<div class="quiz"><h4>Check yourself</h4>` + l.q.map((q, qi) =>
+    `<div class="qq" data-qi="${qi}"><div class="qt">${qi + 1}. ${q[0]}</div><div class="qo">${q[1].map((o, oi) => `<button data-oi="${oi}">${o}</button>`).join('')}</div><div class="why"></div></div>`).join('') +
+    `<p class="qscore" id="qscore"></p></div>`;
+  h += `<div class="les-foot">${i > 0 ? `<button data-go="${LES[i - 1].id}">← ${LES[i - 1].t}</button>` : '<span></span>'}` +
+    `<button class="${lesDone.has(l.id) ? '' : 'primary'}" id="lesdone">${lesDone.has(l.id) ? '✓ Done' : 'Mark as done'}</button>` +
+    `${i < LES.length - 1 ? `<button data-go="${LES[i + 1].id}">${LES[i + 1].t} →</button>` : '<span></span>'}</div>`;
+  $('#les-main').innerHTML = h;
+  lesNav();
+  history.replaceState(null, '', '#L:' + l.id);
+  if (scroll) window.scrollTo({ top: 0 });
+}
+function renderLessons() { if (!LES.length) { $('#les-main').innerHTML = '<p>No lessons loaded.</p>'; return; } lesShow(lesCur, false); }
+$('#les-nav').addEventListener('click', ev => { const a = ev.target.closest('a[data-les]'); if (a) lesShow(a.dataset.les); });
+$('#les-main').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.go) return lesShow(b.dataset.go);
+  if (b.id === 'lesdone') { lesDone.has(lesCur) ? lesDone.delete(lesCur) : lesDone.add(lesCur); store.set('dw-les-done', [...lesDone]); return lesShow(lesCur, false); }
+  const qq = b.closest('.qq'); if (!qq || qq.dataset.done) return;
+  const l = LES.find(x => x.id === lesCur), q = l.q[+qq.dataset.qi];
+  qq.dataset.done = 1;
+  const ok = +b.dataset.oi === q[2];
+  qq.dataset.ok = ok ? 1 : 0;
+  qq.querySelectorAll('button').forEach((x, oi) => { if (oi === q[2]) x.classList.add('ok'); else if (x === b) x.classList.add('bad'); });
+  qq.querySelector('.why').innerHTML = (ok ? '<b style="color:var(--n)">Richtig!</b> ' : '<b style="color:var(--f)">Not quite.</b> ') + q[3];
+  const all = [...document.querySelectorAll('#les-main .qq')], done = all.filter(x => x.dataset.done);
+  if (done.length === all.length) {
+    const right = all.filter(x => x.dataset.ok === '1').length;
+    $('#qscore').innerHTML = `You got ${right} of ${all.length} right. ` + (right >= all.length - 1 ? 'Sehr gut! 🎉' : 'Read the lesson again and try once more tomorrow.');
+    if (right >= all.length - 1 && !lesDone.has(lesCur)) { lesDone.add(lesCur); store.set('dw-les-done', [...lesDone]); lesNav(); const d = $('#lesdone'); if (d) { d.textContent = '✓ Done'; d.classList.remove('primary'); } }
+  }
+});
+
 /* ---------- init ---------- */
 runSearch();
+function switchView(v) { const b = document.querySelector(`#tabs button[data-view="${v}"]`); if (b) b.click(); }
 function openHash() {
+  if (location.hash.startsWith('#L:')) { lesCur = decodeURIComponent(location.hash.slice(3)); switchView('lessons'); return; }
   const w = decodeURIComponent(location.hash.slice(1));
   if (w && BYW.has(w)) showDetail(BYW.get(w), false);
 }
