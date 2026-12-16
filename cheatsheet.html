@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cheat sheet: Nominativ, Akkusativ, Dativ</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e4e2dc;--soft:#efede7;
+  --nbg:#ececea;--nfg:#2b2b2e;--abg:#fdf0d8;--afg:#8a5300;--dbg:#e3eefc;--dfg:#1c56b8;--red:#c8302c}
+@media (prefers-color-scheme: dark){:root{--bg:#141416;--card:#1d1d20;--ink:#ececef;--mute:#a0a0a8;--line:#2e2e33;--soft:#26262a;
+  --nbg:#2c2c30;--nfg:#e4e4e8;--abg:#3a2c14;--afg:#ffb54d;--dbg:#17294a;--dfg:#7fb0ff;--red:#ff6b6b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.page{max-width:980px;margin:0 auto;padding:22px 20px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+h1{font-size:22px;margin:0}
+.links a,.links button{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;text-decoration:none;cursor:pointer;margin-left:6px}
+.step{font-size:14px;color:var(--mute);margin:22px 0 8px}
+.step b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:7px;white-space:nowrap}
+.n{background:var(--nbg);color:var(--nfg)}.a{background:var(--abg);color:var(--afg)}.d{background:var(--dbg);color:var(--dfg)}
+.q{font-weight:600;margin:8px 0 2px}
+.small{font-size:13.5px;color:var(--mute)}
+.ex{font-size:14px;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:12.5px;font-weight:600;color:var(--mute);text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+td.lab{width:90px}
+.ch{font-weight:600;color:var(--afg)}.chd{font-weight:600;color:var(--dfg)}.big{font-weight:700;color:var(--red)}
+.note{font-size:13.5px;color:var(--mute);margin:8px 2px 0}
+.sent{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:18px;text-align:center}
+.order{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px}
+.order span.s{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:4px 12px}
+@media (max-width:720px){.cards{grid-template-columns:1fr} table{font-size:13.5px} td.lab{width:64px}}
+@media print{body{background:#fff}.links{display:none}.page{padding:0}.card,.box,.sent{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <h1>Nominativ · Akkusativ · Dativ</h1>
+  <div class="links"><a href="./">← Wortschatz</a><button onclick="window.print()">Print</button></div>
+</header>
+
+<div class="step"><b>Step 1</b> · Which case? Check in this order:</div>
+<div class="order"><span class="s">1. Preposition?</span> → <span class="s">2. Subject? (Wer/Was + verb)</span> → <span class="s">3. Dativ verb?</span> → <span class="s">4. Everything else = Akkusativ</span></div>
+
+<div class="cards" style="margin-top:12px">
+ <div class="card"><span class="tag n">Nominativ</span>
+  <div class="q">Wer? Was? + verb</div>
+  <div class="small">The subject, the one who does it. Only <b>one</b> per sentence. Also after <b>sein, werden, bleiben</b>.</div>
+  <div class="ex">Der Mann schläft.<br>Das ist ein Tisch.</div></div>
+ <div class="card"><span class="tag a">Akkusativ</span>
+  <div class="q">Wen? Was?</div>
+  <div class="small">The thing the verb acts on: haben, sehen, kaufen, brauchen, besuchen, es gibt…<br>After <b>für, ohne, durch, gegen, um</b> · in/auf/an + <b>wohin?</b></div>
+  <div class="ex">Ich kaufe einen Apfel.<br>Das ist für den Mann.</div></div>
+ <div class="card"><span class="tag d">Dativ</span>
+  <div class="q">Wem?</div>
+  <div class="small">The person who receives. After <b>helfen, danken, gefallen, gehören, antworten, gratulieren</b>.<br>After <b>mit, aus, bei, von, zu, nach, seit</b> · in/auf/an + <b>wo?</b></div>
+  <div class="ex">Ich helfe dem Mann.<br>Ich fahre mit dem Bus.</div></div>
+</div>
+
+<div class="step"><b>Step 2</b> · Change the article <span style="color:var(--afg)">(orange = Akkusativ change)</span> <span style="color:var(--dfg)">(blue = Dativ change)</span></div>
+<div class="box"><table>
+<thead><tr><th></th><th>masculine</th><th>feminine</th><th>neuter</th><th>plural</th></tr></thead>
+<tbody>
+<tr><td class="lab"><span class="tag n">Nom</span></td><td>der · ein · mein</td><td>die · eine · meine</td><td>das · ein · mein</td><td>die · – · meine</td></tr>
+<tr><td class="lab"><span class="tag a">Akk</span></td><td class="ch">den · einen · meinen</td><td>die · eine · meine</td><td>das · ein · mein</td><td>die · – · meine</td></tr>
+<tr><td class="lab"><span class="tag d">Dat</span></td><td class="chd">dem · einem · meinem</td><td class="chd">der · einer · meiner</td><td class="chd">dem · einem · meinem</td><td class="chd">den · – · meinen + n</td></tr>
+</tbody></table></div>
+<p class="note">Akkusativ: only masculine changes. Dativ: everything changes → <b>m / r / m / n</b>. <i>kein, dein, sein, ihr, unser, euer, Ihr</i> work like <i>ein / mein</i>.</p>
+
+<div class="step"><b>Step 3</b> · Adjective ending</div>
+<div class="box"><table>
+<thead><tr><th></th><th>masculine</th><th>feminine</th><th>neuter</th><th>plural</th></tr></thead>
+<tbody>
+<tr><td class="lab"><span class="tag n">Nom</span></td><td>der alte · ein alt<span class="big">er</span></td><td>die alte · eine alte</td><td>das alte · ein alt<span class="big">es</span></td><td>die / meine alten</td></tr>
+<tr><td class="lab"><span class="tag a">Akk</span></td><td>den alten · einen alten</td><td>die alte · eine alte</td><td>das alte · ein alt<span class="big">es</span></td><td>die / meine alten</td></tr>
+<tr><td class="lab"><span class="tag d">Dat</span></td><td>dem alten · einem alten</td><td>der alten · einer alten</td><td>dem alten · einem alten</td><td>den / meinen alten</td></tr>
+</tbody></table></div>
+<p class="note">Article has an ending → adjective takes only <b>-e</b> or <b>-en</b>. Dativ and plural with an article → always <b>-en</b>.
+<span style="color:var(--red);font-weight:600">Red</span> = bare <i>ein</i>, so the adjective shows the gender.
+No article → the adjective takes the ending itself: kalt<b>er</b> Kaffee, kalt<b>es</b> Wasser, mit kalt<b>em</b> Wasser, kalt<b>e</b> Getränke.</p>
+
+<div class="step"><b>All three in one sentence</b></div>
+<div class="sent"><span class="tag n">Der Vater</span> gibt <span class="tag d">dem Kind</span> <span class="tag a">einen Ball</span>.</div>
+<p class="note" style="text-align:center">Wer gibt? → Nominativ · Wem gibt er? → Dativ · Was gibt er? → Akkusativ</p>
+</div>
+</body>
+</html>

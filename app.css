@@ -19,6 +19,8 @@ h1{font-size:20px;margin:0}
 .sub{margin:0;color:var(--mute);font-size:13px}
 .tabs{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:10px}
 .tabs button,.seg button{border:0;background:transparent;padding:7px 14px;border-radius:8px;cursor:pointer;color:var(--mute);font-weight:600}
+.tabs a.tablink{padding:7px 14px;border-radius:8px;color:var(--mute);font-weight:600;text-decoration:none}
+.tabs a.tablink:hover{color:var(--ink)}
 .tabs button.active,.seg button.active{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 main{max-width:1400px;margin:0 auto;padding:0 24px 24px}
 .view{display:none}.view.active{display:block}
